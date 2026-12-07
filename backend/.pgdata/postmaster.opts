@@ -1,0 +1,1 @@
+/home/beavoice/Documents/PRACTICE/backend/node_modules/@embedded-postgres/linux-x64/native/bin/postgres "-D" "/home/beavoice/Documents/PRACTICE/backend/.pgdata" "-p" "5432"

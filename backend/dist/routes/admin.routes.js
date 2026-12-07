@@ -1,0 +1,21 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.adminRouter = void 0;
+const express_1 = require("express");
+const admin_controller_1 = require("../controllers/admin.controller");
+const auth_middleware_1 = require("../middleware/auth.middleware");
+const validation_middleware_1 = require("../middleware/validation.middleware");
+const movie_validator_1 = require("../validators/movie.validator");
+const show_validator_1 = require("../validators/show.validator");
+exports.adminRouter = (0, express_1.Router)();
+exports.adminRouter.use(auth_middleware_1.authenticate, auth_middleware_1.requireAdmin);
+exports.adminRouter.post('/movies', (0, validation_middleware_1.validate)({ body: movie_validator_1.createMovieSchema }), admin_controller_1.adminController.createMovie);
+exports.adminRouter.put('/movies/:id', (0, validation_middleware_1.validate)({ params: movie_validator_1.idParamSchema, body: movie_validator_1.updateMovieSchema }), admin_controller_1.adminController.updateMovie);
+exports.adminRouter.delete('/movies/:id', (0, validation_middleware_1.validate)({ params: movie_validator_1.idParamSchema }), admin_controller_1.adminController.deleteMovie);
+exports.adminRouter.post('/theatres', (0, validation_middleware_1.validate)({ body: show_validator_1.createTheatreSchema }), admin_controller_1.adminController.createTheatre);
+exports.adminRouter.post('/shows', (0, validation_middleware_1.validate)({ body: show_validator_1.createShowSchema }), admin_controller_1.adminController.createShow);
+exports.adminRouter.put('/shows/:id', (0, validation_middleware_1.validate)({ params: movie_validator_1.idParamSchema, body: show_validator_1.updateShowSchema }), admin_controller_1.adminController.updateShow);
+exports.adminRouter.get('/bookings', (0, validation_middleware_1.validate)({ query: show_validator_1.adminBookingQuerySchema }), admin_controller_1.adminController.listBookings);
+exports.adminRouter.get('/bookings/:id', (0, validation_middleware_1.validate)({ params: movie_validator_1.idParamSchema }), admin_controller_1.adminController.getBooking);
+exports.adminRouter.get('/dashboard', admin_controller_1.adminController.dashboard);
+//# sourceMappingURL=admin.routes.js.map
