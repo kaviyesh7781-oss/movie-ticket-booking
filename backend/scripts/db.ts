@@ -143,6 +143,6 @@ const command = process.argv[2] ?? 'start';
   }
 })().catch((error) => {
   // eslint-disable-next-line no-console
-  console.error('[db] failed:', error);
-  process.exit(1);
+  console.error('[db] failed:', (error as Error)?.stack ?? error);
+  process.exitCode = 1;
 });
