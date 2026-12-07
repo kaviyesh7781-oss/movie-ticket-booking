@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import DateStrip from '../components/DateStrip.vue'
 import MoviePoster from '../components/MoviePoster.vue'
 import { booking } from '../stores/booking'
-import { getShowtimes, groupShowsByFormat, isReleased } from '../data/catalog'
+import { groupShowsByFormat } from '../services/adapters'
 import {
   formatDuration,
   formatISODate,
@@ -19,12 +19,10 @@ const date = computed({
   set: (value) => booking.setDate(value),
 })
 
-const theatres = computed(() => {
-  if (!movie.value) return []
-  return getShowtimes(movie.value.id, booking.state.cityId, booking.state.date)
-})
-
-const released = computed(() => movie.value && isReleased(movie.value, booking.state.date))
+const theatres = computed(() => booking.state.theatres)
+const loading = computed(() => booking.state.showsLoading)
+const error = computed(() => booking.state.showsError)
+const released = computed(() => movie.value && movie.value.status !== 'COMING_SOON')
 
 function chainName(theatre) {
   return theatre.name.split(' ')[0]
@@ -116,7 +114,20 @@ function selectShow(theatre, show) {
             </div>
           </div>
 
-          <div v-if="theatres.length" class="theatre-list">
+          <div v-if="loading" class="empty-state" aria-live="polite">
+            <h3>Loading showtimes…</h3>
+            <p>Checking {{ booking.cityName }} for the latest shows.</p>
+          </div>
+
+          <div v-else-if="error" class="empty-state" role="alert">
+            <h3>We couldn't load the showtimes</h3>
+            <p>{{ error }}</p>
+            <button type="button" class="btn btn-outline" @click="booking.loadTheatres()">
+              Try again
+            </button>
+          </div>
+
+          <div v-else-if="theatres.length" class="theatre-list">
             <article v-for="theatre in theatres" :key="theatre.id" class="theatre-card panel">
               <div class="theatre-head">
                 <div>

@@ -1,2 +1,15 @@
 node_modules/
 dist/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Embedded PostgreSQL data and logs
+.pgdata/
+.pgdata-test/
+*.log
+
+# Test output
+coverage/

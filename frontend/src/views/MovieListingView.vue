@@ -4,14 +4,16 @@ import FilterBar from '../components/FilterBar.vue'
 import MovieCard from '../components/MovieCard.vue'
 import MoviePoster from '../components/MoviePoster.vue'
 import { booking } from '../stores/booking'
-import { MOVIES, comingSoon, getMovieById, isReleased } from '../data/catalog'
 import { formatDuration, formatISODate, formatRating } from '../utils/format'
 import { withAlpha } from '../utils/color'
 
-const featured = computed(() => getMovieById('kaala-dhanush'))
+const featured = computed(() => booking.featured)
+const loading = computed(() => booking.state.moviesLoading)
+const error = computed(() => booking.state.moviesError)
 
 const heroStyle = computed(() => {
-  const poster = featured.value.poster
+  const poster = featured.value?.poster
+  if (!poster) return {}
   return {
     '--hero-a': poster.colors[0],
     '--hero-b': poster.colors[2],
@@ -19,39 +21,26 @@ const heroStyle = computed(() => {
   }
 })
 
-const filteredMovies = computed(() => {
-  const { date, genre, query } = booking.state
+function matchesFilters(movie, { genre, query }, includeLanguages = true) {
   const term = query.trim().toLowerCase()
+  if (genre !== 'All' && !movie.genres.includes(genre)) return false
+  if (!term) return true
+  const haystack = `${movie.title} ${movie.genres.join(' ')}${
+    includeLanguages ? ` ${movie.languages.join(' ')}` : ''
+  }`.toLowerCase()
+  return haystack.includes(term)
+}
 
-  return MOVIES.filter((movie) => {
-    if (!isReleased(movie, date)) return false
-    if (genre !== 'All' && !movie.genres.includes(genre)) return false
-    if (
-      term &&
-      !`${movie.title} ${movie.genres.join(' ')} ${movie.languages.join(' ')}`
-        .toLowerCase()
-        .includes(term)
-    ) {
-      return false
-    }
-    return true
-  })
-})
+const filteredMovies = computed(() =>
+  booking.state.movies.filter((movie) => matchesFilters(movie, booking.state)),
+)
 
-const upcoming = computed(() => {
-  const { date, genre, query } = booking.state
-  const term = query.trim().toLowerCase()
-  return comingSoon(date).filter((movie) => {
-    if (genre !== 'All' && !movie.genres.includes(genre)) return false
-    if (term && !`${movie.title} ${movie.genres.join(' ')}`.toLowerCase().includes(term)) {
-      return false
-    }
-    return true
-  })
-})
+const upcoming = computed(() =>
+  booking.state.upcoming.filter((movie) => matchesFilters(movie, booking.state, false)),
+)
 
 function bookFeatured() {
-  booking.selectMovie(featured.value.id)
+  if (featured.value) booking.selectMovie(featured.value.id)
 }
 
 function clearFilters() {
@@ -62,7 +51,7 @@ function clearFilters() {
 
 <template>
   <div class="container">
-    <section class="hero" :style="heroStyle" aria-labelledby="featured-title">
+    <section v-if="featured" class="hero" :style="heroStyle" aria-labelledby="featured-title">
       <div class="hero-copy">
         <span class="eyebrow">In cinemas now</span>
         <h1 id="featured-title">{{ featured.title }}</h1>
@@ -75,7 +64,7 @@ function clearFilters() {
           </span>
           <span>{{ featured.votes }} votes</span>
           <span class="dot" aria-hidden="true" />
-          <span class="cert">{{ featured.certificate }}</span>
+          <span class="cert">{{ featured.certification }}</span>
           <span>{{ formatDuration(featured.duration) }}</span>
           <span class="dot" aria-hidden="true" />
           <span>{{ featured.languages.join(' · ') }}</span>
@@ -124,12 +113,23 @@ function clearFilters() {
         </div>
       </div>
 
-      <div v-if="filteredMovies.length" class="movie-grid">
+      <div v-if="loading" class="empty-state" aria-live="polite">
+        <h3>Loading movies…</h3>
+        <p>Fetching the latest shows in {{ booking.cityName }}.</p>
+      </div>
+
+      <div v-else-if="error" class="empty-state" role="alert">
+        <h3>We couldn't load the movies</h3>
+        <p>{{ error }}</p>
+        <button type="button" class="btn btn-outline" @click="booking.loadMovies()">Try again</button>
+      </div>
+
+      <div v-else-if="filteredMovies.length" class="movie-grid">
         <MovieCard
           v-for="movie in filteredMovies"
           :key="movie.id"
           :movie="movie"
-          @select="booking.selectMovie"
+          @select="booking.selectMovie($event)"
         />
       </div>
 
@@ -140,7 +140,7 @@ function clearFilters() {
       </div>
     </section>
 
-    <section v-if="upcoming.length" class="section" aria-labelledby="coming-soon">
+    <section v-if="!loading && upcoming.length" class="section" aria-labelledby="coming-soon">
       <div class="section-head">
         <div>
           <h2 id="coming-soon" class="section-title">Coming soon</h2>

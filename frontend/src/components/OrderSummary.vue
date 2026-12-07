@@ -67,6 +67,10 @@ const count = computed(() => booking.seatCount)
         <span>Convenience fee</span>
         <span>{{ money(booking.convenienceFee) }}</span>
       </div>
+      <div class="bill-row bill-fee">
+        <span>GST ({{ booking.pricing.gstPercent }}%)</span>
+        <span>{{ money(booking.gstAmount) }}</span>
+      </div>
     </div>
 
     <div class="bill-total">
@@ -97,7 +101,7 @@ const count = computed(() => booking.seatCount)
       {{
         count
           ? 'Convenience fee includes applicable taxes.'
-          : 'Select up to 10 seats to continue.'
+          : 'Select up to 8 seats to continue.'
       }}
     </p>
   </aside>

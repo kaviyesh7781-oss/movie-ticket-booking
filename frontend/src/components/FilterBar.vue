@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import CitySelect from './CitySelect.vue'
 import DateStrip from './DateStrip.vue'
 import { booking } from '../stores/booking'
-import { GENRES } from '../data/catalog'
 
 defineProps({
   resultCount: { type: Number, default: 0 },
@@ -29,7 +28,7 @@ const query = computed({
   set: (value) => booking.setQuery(value),
 })
 
-const genres = ['All', ...GENRES]
+const genres = computed(() => ['All', ...booking.genres])
 </script>
 
 <template>
@@ -71,7 +70,7 @@ const genres = ['All', ...GENRES]
       <div class="filter-row">
         <span class="filter-label">City</span>
         <div class="filter-body filter-city">
-          <CitySelect v-model="cityId" />
+          <CitySelect v-model="cityId" :cities="booking.state.cities" />
         </div>
       </div>
 

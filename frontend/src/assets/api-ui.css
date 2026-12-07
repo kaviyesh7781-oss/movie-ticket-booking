@@ -1,0 +1,163 @@
+/* ==========================================================================
+   NEXTROW — API integration chrome (auth, account, status, QR)
+   Small additive layer on top of base.css; keeps the existing design language.
+   ========================================================================== */
+
+/* Header account controls */
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.account-chip:hover {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.account-avatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.account-name {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.header-signin {
+  padding: 7px 14px;
+  font-size: 12px;
+}
+
+/* Auth modal */
+.auth-modal {
+  width: min(440px, 100%);
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 10px 14px 0;
+}
+
+.auth-tabs button {
+  flex: 1;
+  padding: 9px 10px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.auth-tabs button:hover {
+  color: var(--text);
+}
+
+.auth-tabs button.is-active {
+  color: var(--text);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+.auth-form {
+  padding-top: 12px;
+}
+
+.auth-demo {
+  margin-top: 4px;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.form-alert {
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.1);
+  color: #fecaca;
+  font-size: 12px;
+}
+
+/* Booking status pill inside the account modal */
+.booking-status {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.booking-status.is-confirmed {
+  border-color: var(--green-line);
+  background: rgba(94, 234, 212, 0.1);
+  color: var(--green);
+}
+
+.booking-status.is-pending {
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.1);
+  color: var(--amber);
+}
+
+.booking-status.is-cancelled,
+.booking-status.is-failed {
+  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(248, 113, 113, 0.1);
+  color: var(--danger);
+}
+
+/* Seat hold countdown */
+.lock-timer {
+  color: var(--amber);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Real QR image from the backend ticket endpoint */
+.qr-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  background: #fff;
+}
+
+/* Keep disabled seat buttons readable while still being non-interactive */
+.seat:disabled {
+  cursor: not-allowed;
+}
+
+/* Slightly tighter header on small screens when the account chip is shown */
+@media (max-width: 560px) {
+  .account-name {
+    display: none;
+  }
+}

@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CitySelect from './CitySelect.vue'
 import MoviePoster from './MoviePoster.vue'
 import { booking } from '../stores/booking'
-import { getMovieById } from '../data/catalog'
 import { formatISODate, formatTime, money } from '../utils/format'
 
 const showBookings = ref(false)
@@ -11,10 +10,19 @@ const showBookings = ref(false)
 const savedBookings = computed(() =>
   booking.state.bookings.map((entry) => ({
     ...entry,
-    movie: getMovieById(entry.movieId),
     seatLabel: entry.seats.map((seat) => seat.id).join(', '),
   })),
 )
+
+const userInitials = computed(() => {
+  const name = booking.state.user?.name || 'N'
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('')
+})
 
 function goHome() {
   if (booking.state.confirmation) {
@@ -24,14 +32,23 @@ function goHome() {
   }
 }
 
+function openBookings() {
+  if (!booking.state.user) {
+    booking.openAuth('login')
+    booking.showToast('Sign in to see your bookings.', 'info')
+    return
+  }
+  showBookings.value = true
+  void booking.loadBookings()
+}
+
 function closeBookings() {
   showBookings.value = false
 }
 
-function clearHistory() {
-  if (window.confirm('Clear all saved bookings from this browser?')) {
-    booking.clearHistory()
-  }
+function signOut() {
+  showBookings.value = false
+  void booking.logout()
 }
 
 function onKeydown(event) {
@@ -80,13 +97,16 @@ onBeforeUnmount(() => {
       <div class="header-actions">
         <CitySelect
           :model-value="booking.state.cityId"
-          @update:model-value="booking.setCity"
+          :cities="booking.state.cities"
+          @update:model-value="booking.setCity($event)"
         />
+
         <button
+          v-if="booking.state.user"
           type="button"
           class="header-bookings"
           aria-haspopup="dialog"
-          @click="showBookings = true"
+          @click="openBookings"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -101,6 +121,27 @@ onBeforeUnmount(() => {
           <span v-if="booking.state.bookings.length" class="count">
             {{ booking.state.bookings.length }}
           </span>
+        </button>
+
+        <button
+          v-if="booking.state.user"
+          type="button"
+          class="account-chip"
+          :aria-label="`Signed in as ${booking.state.user.email}. Open account`"
+          @click="openBookings"
+        >
+          <span class="account-avatar" aria-hidden="true">{{ userInitials }}</span>
+          <span class="account-name">{{ booking.state.user.name.split(' ')[0] }}</span>
+        </button>
+
+        <button
+          v-else
+          type="button"
+          class="btn btn-outline header-signin"
+          :disabled="booking.state.authLoading"
+          @click="booking.openAuth('login')"
+        >
+          Sign in
         </button>
       </div>
     </div>
@@ -118,7 +159,7 @@ onBeforeUnmount(() => {
           <div class="modal-head">
             <div>
               <h2 id="bookings-title">My bookings</h2>
-              <p>Saved on this device</p>
+              <p>{{ booking.state.user?.email }}</p>
             </div>
             <button type="button" class="modal-close" aria-label="Close bookings" @click="closeBookings">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -132,7 +173,12 @@ onBeforeUnmount(() => {
             </button>
           </div>
 
-          <div v-if="savedBookings.length" class="modal-body">
+          <div v-if="booking.state.bookingsLoading" class="modal-empty">
+            <strong>Loading your bookings…</strong>
+            Please wait a moment.
+          </div>
+
+          <div v-else-if="savedBookings.length" class="modal-body">
             <article v-for="entry in savedBookings" :key="entry.id" class="saved-booking">
               <div v-if="entry.movie" class="saved-booking-poster">
                 <MoviePoster :movie="entry.movie" />
@@ -149,6 +195,9 @@ onBeforeUnmount(() => {
                 <p class="saved-booking-seats">
                   Seats {{ entry.seatLabel }} · {{ entry.format }} {{ entry.language }}
                 </p>
+                <span class="booking-status" :class="`is-${entry.bookingStatus?.toLowerCase()}`">
+                  {{ entry.bookingStatus }} · {{ entry.paymentStatus }}
+                </span>
               </div>
             </article>
           </div>
@@ -159,15 +208,8 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="modal-foot">
-            <span>{{ savedBookings.length }} saved · demo data</span>
-            <button
-              v-if="savedBookings.length"
-              type="button"
-              class="text-button"
-              @click="clearHistory"
-            >
-              Clear saved bookings
-            </button>
+            <span>{{ savedBookings.length }} {{ savedBookings.length === 1 ? 'booking' : 'bookings' }} · {{ booking.state.user?.name }}</span>
+            <button type="button" class="text-button" @click="signOut">Sign out</button>
           </div>
         </div>
       </div>

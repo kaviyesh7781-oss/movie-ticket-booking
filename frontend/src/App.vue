@@ -1,6 +1,7 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import AppHeader from './components/AppHeader.vue'
+import AuthModal from './components/AuthModal.vue'
 import StepNav from './components/StepNav.vue'
 import ToastStack from './components/ToastStack.vue'
 import MovieListingView from './views/MovieListingView.vue'
@@ -9,6 +10,10 @@ import SeatMapView from './views/SeatMapView.vue'
 import BookingSummaryView from './views/BookingSummaryView.vue'
 import BookingSuccessView from './views/BookingSuccessView.vue'
 import { booking } from './stores/booking'
+
+onMounted(() => {
+  void booking.bootstrap()
+})
 
 const stepViews = {
   1: MovieListingView,
@@ -58,10 +63,11 @@ const viewKey = computed(() =>
           </svg>
           NEXTROW
         </span>
-        <span>Great seats. Zero queue. · Demo experience, no real payments.</span>
+        <span>Great seats. Zero queue. · Secure checkout with server-verified payments.</span>
       </div>
     </footer>
 
+    <AuthModal />
     <ToastStack />
   </div>
 </template>

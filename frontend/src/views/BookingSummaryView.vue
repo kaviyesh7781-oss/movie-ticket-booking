@@ -2,7 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import MoviePoster from '../components/MoviePoster.vue'
 import { booking } from '../stores/booking'
-import { CONVENIENCE_FEE_PER_SEAT } from '../data/catalog'
+import { CONVENIENCE_FEE_PER_SEAT } from '../constants'
 import { formatISODate, formatTime, money, plural } from '../utils/format'
 
 const movie = computed(() => booking.movie)
@@ -10,10 +10,11 @@ const show = computed(() => booking.state.show)
 const theatre = computed(() => booking.theatre)
 const seats = computed(() => booking.state.seats)
 const count = computed(() => booking.seatCount)
+const paying = computed(() => booking.state.paying)
+const paymentError = computed(() => booking.state.paymentError)
 
 const errors = reactive({ name: '', email: '', phone: '', terms: '' })
 const agree = ref(true)
-const paying = ref(false)
 
 const paymentMethods = [
   {
@@ -74,18 +75,13 @@ function validate() {
   return !errors.name && !errors.email && !errors.phone && !errors.terms
 }
 
-function pay() {
+async function pay() {
   if (paying.value) return
   if (!validate()) {
     booking.showToast('Please check your details and try again.', 'error')
     return
   }
-
-  paying.value = true
-  window.setTimeout(() => {
-    paying.value = false
-    booking.confirmBooking()
-  }, 900)
+  await booking.pay()
 }
 </script>
 
@@ -237,9 +233,13 @@ function pay() {
                 <path d="M12 11v5M12 8v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
               </svg>
               <span>
-                Demo checkout — this is a frontend prototype. No payment will be processed and no
-                real ticket is issued.
+                Payments are verified on the server. Razorpay test mode is used when configured;
+                otherwise a local mock gateway confirms the order without moving real money.
               </span>
+            </div>
+
+            <div v-if="paymentError" class="form-alert" role="alert">
+              {{ paymentError }}
             </div>
           </section>
         </form>
@@ -298,6 +298,10 @@ function pay() {
             <div class="bill-row bill-fee">
               <span>Convenience fee ({{ money(CONVENIENCE_FEE_PER_SEAT) }} × {{ count }})</span>
               <span>{{ money(booking.convenienceFee) }}</span>
+            </div>
+            <div class="bill-row bill-fee">
+              <span>GST ({{ booking.pricing.gstPercent }}%)</span>
+              <span>{{ money(booking.gstAmount) }}</span>
             </div>
           </div>
 

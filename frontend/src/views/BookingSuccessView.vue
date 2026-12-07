@@ -2,22 +2,24 @@
 import { computed } from 'vue'
 import MoviePoster from '../components/MoviePoster.vue'
 import { booking } from '../stores/booking'
-import { getMovieById } from '../data/catalog'
 import { formatISODateLong, formatTime, money } from '../utils/format'
 
 const confirmation = computed(() => booking.state.confirmation)
-const movie = computed(() =>
-  confirmation.value ? getMovieById(confirmation.value.movieId) : null,
-)
+const movie = computed(() => confirmation.value?.movie ?? null)
+
+const PAYMENT_LABELS = {
+  upi: 'UPI',
+  card: 'Credit / debit card',
+  netbanking: 'Netbanking',
+  mock: 'Mock gateway (test)',
+  razorpay: 'Razorpay',
+}
 
 const paymentLabel = computed(
-  () =>
-    ({
-      upi: 'UPI',
-      card: 'Credit / debit card',
-      netbanking: 'Netbanking',
-    })[confirmation.value?.payment] ?? 'UPI',
+  () => PAYMENT_LABELS[String(confirmation.value?.payment).toLowerCase()] ?? 'Online payment',
 )
+
+const qrDataUrl = computed(() => confirmation.value?.qrDataUrl ?? null)
 
 const qrCells = computed(() => {
   const code = confirmation.value?.id ?? ''
@@ -68,8 +70,8 @@ function printTicket() {
         <span class="eyebrow">Booking confirmed</span>
         <h1>You're all set!</h1>
         <p>
-          Your seats are locked in. A confirmation for {{ confirmation.customer.email }} is on its
-          way — show this e-ticket at the gate.
+          Your seats are locked in. Show this e-ticket at the gate — it's also available from
+          “My bookings” any time.
         </p>
         <div class="success-code">
           Booking ID <strong>{{ confirmation.id }}</strong>
@@ -142,12 +144,22 @@ function printTicket() {
             role="img"
             :aria-label="`Booking QR code for ${confirmation.id}`"
           >
-            <span
-              v-for="(filled, index) in qrCells"
-              :key="index"
-              class="qr-cell"
-              :class="{ on: filled }"
+            <img
+              v-if="qrDataUrl"
+              class="qr-image"
+              :src="qrDataUrl"
+              alt=""
+              width="132"
+              height="132"
             />
+            <template v-else>
+              <span
+                v-for="(filled, index) in qrCells"
+                :key="index"
+                class="qr-cell"
+                :class="{ on: filled }"
+              />
+            </template>
           </div>
           <div class="ticket-total">
             <span>Total paid</span>
@@ -187,7 +199,7 @@ function printTicket() {
 
     <div v-else class="empty-state">
       <h3>No recent booking</h3>
-      <p>Your bookings are saved on this device under “My bookings”.</p>
+      <p>Your bookings live in your NEXTROW account under “My bookings”.</p>
       <button type="button" class="btn btn-primary" @click="booking.startNewBooking()">
         Book tickets
       </button>
