@@ -177,7 +177,7 @@ export const booking = {
   },
   /** Seat map grouped into price tiers and rows, ready for the UI. */
   get seatTiers() {
-    const order = ['PLATINUM', 'GOLD', 'SILVER']
+    const order = ['SILVER', 'GOLD', 'PLATINUM']
     const labels = { PLATINUM: 'Platinum', GOLD: 'Gold', SILVER: 'Silver' }
     const seats = state.seatMap?.seats ?? []
     const prices = state.seatMap?.show?.prices ?? {}
