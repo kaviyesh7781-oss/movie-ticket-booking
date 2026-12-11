@@ -182,9 +182,9 @@ model Show {
   startTime     String // 24h "HH:mm"
   endTime       String // 24h "HH:mm"
   // Prices are in paise.
-  silverPrice   Int        @default(12000)
+  silverPrice   Int        @default(14000)
   goldPrice     Int        @default(18000)
-  platinumPrice Int        @default(25000)
+  platinumPrice Int        @default(27000)
   status        ShowStatus @default(ACTIVE)
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt

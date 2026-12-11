@@ -205,10 +205,10 @@ describe('booking and payment lifecycle', () => {
     expect(booking.bookingStatus).toBe('PENDING');
     expect(booking.paymentStatus).toBe('PENDING');
     expect(booking.amounts).toEqual({
-      ticketAmount: 50000,
+      ticketAmount: 28000,
       convenienceFee: 6000,
       gstAmount: 1080,
-      totalAmount: 57080,
+      totalAmount: 35080,
     });
     expect((await getSeatStatus(fixture, 'A1'))?.bookingId).toBe(booking.id);
     expect((await getSeatStatus(fixture, 'A2'))?.bookingId).toBe(booking.id);
@@ -298,8 +298,8 @@ describe('booking and payment lifecycle', () => {
       .expect(201);
 
     expect(order.body.data.order).toMatchObject({
-      amount: 57080,
-      amountInRupees: 570.8,
+      amount: 35080,
+      amountInRupees: 350.8,
       currency: 'INR',
       provider: 'mock',
     });
@@ -373,7 +373,7 @@ describe('booking and payment lifecycle', () => {
 
     expect(cancelled.body.data.booking.bookingStatus).toBe('CANCELLED');
     expect(cancelled.body.data.booking.paymentStatus).toBe('REFUNDED');
-    expect(cancelled.body.data.refund).toMatchObject({ eligible: true, amount: 57080 });
+    expect(cancelled.body.data.refund).toMatchObject({ eligible: true, amount: 35080 });
     expect((await getSeatStatus(fixture, 'A1'))?.status).toBe('AVAILABLE');
   });
 
@@ -408,7 +408,7 @@ describe('booking and payment lifecycle', () => {
       .get(`/api/payments/${paymentId}/status`)
       .set('Authorization', `Bearer ${ownerToken}`)
       .expect(200);
-    expect(status.body.data.payment).toMatchObject({ status: 'CREATED', amountPaise: 57080 });
+    expect(status.body.data.payment).toMatchObject({ status: 'CREATED', amountPaise: 35080 });
 
     await request(app)
       .get(`/api/payments/${paymentId}/status`)

@@ -7,10 +7,10 @@ exports.SEATS_PER_ROW = 12;
 exports.ROW_LABELS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 function categoryForRow(rowIndex) {
     if (rowIndex < 2)
-        return 'PLATINUM';
+        return 'SILVER';
     if (rowIndex < 4)
         return 'GOLD';
-    return 'SILVER';
+    return 'PLATINUM';
 }
 /** Build the default A–H × 12-seat layout (96 seats) for a screen. */
 function buildSeatLayout(totalSeats = exports.SEATS_PER_ROW * 8) {

@@ -110,7 +110,7 @@ describe('catalog API', () => {
       movieId: fixture.movie.id,
       totalSeats: 96,
       availableSeats: 96,
-      prices: { silver: 120, gold: 180, platinum: 250 },
+      prices: { silver: 140, gold: 180, platinum: 270 },
     });
 
     const noShows = await request(app)
@@ -145,15 +145,28 @@ describe('catalog API', () => {
       currency: 'INR',
     });
 
-    const platinum = response.body.data.seats.find(
+    const silver = response.body.data.seats.find(
       (seat: { label: string }) => seat.label === 'A1',
     );
-    expect(platinum).toMatchObject({
+    expect(silver).toMatchObject({
       row: 'A',
       number: 1,
+      category: 'SILVER',
+      price: 140,
+      pricePaise: 14000,
+      status: 'AVAILABLE',
+      lockedByMe: false,
+    });
+
+    const platinum = response.body.data.seats.find(
+      (seat: { label: string }) => seat.label === 'E1',
+    );
+    expect(platinum).toMatchObject({
+      row: 'E',
+      number: 1,
       category: 'PLATINUM',
-      price: 250,
-      pricePaise: 25000,
+      price: 270,
+      pricePaise: 27000,
       status: 'AVAILABLE',
       lockedByMe: false,
     });

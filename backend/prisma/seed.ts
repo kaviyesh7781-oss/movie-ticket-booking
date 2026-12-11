@@ -631,7 +631,7 @@ async function main() {
 
     for (let screenIndex = 0; screenIndex < screensByTheatre.length; screenIndex += 1) {
       const screen = screensByTheatre[screenIndex];
-      const base = 12000 + screen.theatreIndex * 1000 + (weekend ? 2000 : 0);
+      const base = 14000 + screen.theatreIndex * 1000 + (weekend ? 2000 : 0);
 
       // Each screen runs three of the now-showing titles per day, rotating so
       // every movie appears across several theatres and every theatre has a
@@ -654,7 +654,7 @@ async function main() {
           showDate,
           startTime,
           silverPrice: base,
-          goldPrice: base + 6000,
+          goldPrice: base + 4000,
           platinumPrice: base + 13000,
         });
       }
@@ -769,7 +769,7 @@ async function main() {
   console.log(`  Customer: ${CUSTOMER.email} / ${CUSTOMER.password}`);
   console.log(`  Admin id: ${admin.id}, customer id: ${customer.id}`);
   console.log(
-    `  Sample booking totals use ${moneyLabel(12000)} / ${moneyLabel(18000)} / ${moneyLabel(25000)} seat tiers.`,
+    `  Sample booking totals use ${moneyLabel(14000)} / ${moneyLabel(18000)} / ${moneyLabel(27000)} seat tiers.`,
   );
 }
 

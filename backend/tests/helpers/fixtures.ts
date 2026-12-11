@@ -104,9 +104,9 @@ export async function createShowFixture(
       showDate: parseDateOnly(addDaysISO(todayISO(), options.dateOffset ?? 1)),
       startTime: options.startTime ?? '19:45',
       endTime: '22:00',
-      silverPrice: 12000,
+      silverPrice: 14000,
       goldPrice: 18000,
-      platinumPrice: 25000,
+      platinumPrice: 27000,
     },
   });
   await prisma.showSeat.createMany({

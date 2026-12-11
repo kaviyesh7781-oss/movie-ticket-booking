@@ -11,9 +11,9 @@ export interface SeatLayoutRow {
 }
 
 export function categoryForRow(rowIndex: number): SeatCategory {
-  if (rowIndex < 2) return 'PLATINUM';
+  if (rowIndex < 2) return 'SILVER';
   if (rowIndex < 4) return 'GOLD';
-  return 'SILVER';
+  return 'PLATINUM';
 }
 
 /** Build the default A–H × 12-seat layout (96 seats) for a screen. */
